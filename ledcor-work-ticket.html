@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ledcor Work Ticket System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --ledcor-blue: #003C71;
+            --ledcor-light-blue: #0066B3;
+            --ledcor-dark: #002147;
+            --accent-orange: #FF6B35;
+            --success-green: #28A745;
+            --error-red: #DC3545;
+            --border-gray: #DDD;
+            --bg-light: #F8F9FA;
+            --text-dark: #333;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background-color: var(--bg-light);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background-color: var(--ledcor-blue);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .logo-placeholder {
+            background-color: white;
+            color: var(--ledcor-blue);
+            padding: 10px 20px;
+            border-radius: 5px;
+            display: inline-block;
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        label.required::after {
+            content: " *";
+            color: var(--error-red);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-gray);
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--ledcor-light-blue);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 30px;
+            margin-top: 10px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .radio-option label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background-color: var(--ledcor-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--ledcor-light-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background-color: #6C757D;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5A6268;
+        }
+
+        .btn-danger {
+            background-color: var(--error-red);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--success-green);
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: var(--border-gray);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--ledcor-blue);
+            transition: width 0.3s ease;
+        }
+
+        .step-indicator {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .language-selector {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .language-selector button {
+            margin: 0 10px;
+            padding: 10px 25px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid var(--border-gray);
+        }
+
+        th {
+            background-color: var(--ledcor-blue);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background-color: #F8F9FA;
+        }
+
+        .add-row-btn {
+            margin-top: 10px;
+        }
+
+        .remove-row-btn {
+            background-color: var(--error-red);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .signature-pad {
+            border: 2px solid var(--border-gray);
+            border-radius: 5px;
+            cursor: crosshair;
+            background-color: white;
+            width: 100%;
+            height: 200px;
+        }
+
+        .signature-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+
+        .alert-success {
+            background-color: #D4EDDA;
+            border: 1px solid #C3E6CB;
+            color: #155724;
+        }
+
+        .alert-info {
+            background-color: #D1ECF1;
+            border: 1px solid #BEE5EB;
+            color: #0C5460;
+        }
+
+        .alert-warning {
+            background-color: #FFF3CD;
+            border: 1px solid #FFEEBA;
+            color: #856404;
+        }
+
+        .review-section {
+            background-color: var(--bg-light);
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+
+        .review-section h3 {
+            color: var(--ledcor-blue);
+            margin-bottom: 10px;
+        }
+
+        .review-item {
+            display: flex;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .review-label {
+            font-weight: 600;
+            min-width: 200px;
+        }
+
+        .review-value {
+            flex: 1;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        .verification-message {
+            background-color: var(--bg-light);
+            border-left: 4px solid var(--ledcor-blue);
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .ticket-number-display {
+            background-color: var(--ledcor-blue);
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .btn-group {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .radio-group {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .error-message {
+            color: var(--error-red);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .success-icon {
+            color: var(--success-green);
+            font-size: 4rem;
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-placeholder">LEDCOR</div>
+        <h1 id="headerTitle">Digital Work Ticket System</h1>
+        <p id="headerSubtitle">LEDCOR INDUSTRIAL MAINTENANCE</p>
+    </div>
+
+    <div class="container">
+        <!-- Language Selection -->
+        <div id="languageSelection" class="card">
+            <h2 style="text-align: center; margin-bottom: 20px;">Select Language / Sélectionner la langue</h2>
+            <div class="language-selector">
+                <button class="btn btn-primary" onclick="selectLanguage('en')">English</button>
+                <button class="btn btn-primary" onclick="selectLanguage('fr')">Français</button>
+            </div>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div id="progressContainer" class="hidden">
+            <div class="step-indicator">
+                <span id="stepText">Step 1 of 9</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 11%"></div>
+            </div>
+        </div>
+
+        <!-- Step 1: Who is filling out the form -->
+        <div id="step1" class="card form-section">
+            <h2 id="step1Title">Who is filling out this form?</h2>
+            <div class="form-group">
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="fillerSubcontractor" name="formFiller" value="subcontractor">
+                        <label for="fillerSubcontractor" id="labelSubcontractor">Subcontractor</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="fillerClient" name="formFiller" value="client">
+                        <label for="fillerClient" id="labelClient">Client</label>
+                    </div>
+                </div>
+            </div>
+
+            <div id="emailVerificationSection" class="hidden">
+                <div class="form-group">
+                    <label for="fillerEmail" class="required" id="labelFillerEmail">Your Email Address</label>
+                    <input type="email" id="fillerEmail" required>
+                </div>
+                <button class="btn btn-primary" onclick="sendVerificationEmail()" id="btnVerifyEmail">Verify Email</button>
+                
+                <div id="verificationSent" class="alert alert-info hidden">
+                    <strong id="verificationSentTitle">Verification Email Sent!</strong>
+                    <p id="verificationSentMessage">Please check your email and click the verification link. The link will expire in 30 minutes.</p>
+                    <input type="text" placeholder="Enter verification code" id="verificationCode" style="margin-top: 10px;">
+                    <button class="btn btn-success" onclick="verifyCode()" style="margin-top: 10px;" id="btnVerifyCode">Confirm Verification</button>
+                </div>
+
+                <div id="emailVerified" class="alert alert-success hidden">
+                    <strong id="emailVerifiedTitle">✓ Email Verified</strong>
+                    <p id="emailVerifiedMessage">You can now proceed to fill out the work ticket.</p>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <div></div>
+                <button class="btn btn-primary hidden" id="btnStep1Next" onclick="goToStep(2)">Next →</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Subcontractor Information -->
+        <div id="step2" class="card form-section">
+            <h2 id="step2Title">Subcontractor Information</h2>
+            
+            <div class="form-group">
+                <label for="serviceProviderName" class="required" id="labelProviderName">Service Provider Name</label>
+                <input type="text" id="serviceProviderName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="subcontractorEmail" class="required" id="labelSubEmail">Subcontractor Email</label>
+                <input type="email" id="subcontractorEmail" required>
+            </div>
+
+            <div class="form-group">
+                <label for="serviceProviderAddress" class="required" id="labelProviderAddress">Service Provider Address</label>
+                <textarea id="serviceProviderAddress" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="additionalEmail" id="labelAdditionalEmail">Additional Email (Optional)</label>
+                <input type="email" id="additionalEmail">
+                <small id="additionalEmailHelp">Send a copy of the work ticket to an additional email address</small>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goToStep(1)">← Back</button>
+                <button class="btn btn-primary" onclick="goToStep(3)">Next →</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Job & Work Details -->
+        <div id="step3" class="card form-section">
+            <h2 id="step3Title">Job & Work Details</h2>
+
+            <div class="ticket-number-display">
+                <div id="ticketNumberLabel">Work Ticket No.</div>
+                <div id="ticketNumber">OL-100000</div>
+            </div>
+
+            <div class="form-group">
+                <label for="jobLocation" class="required" id="labelJobLocation">Job Location</label>
+                <input type="text" id="jobLocation" required>
+            </div>
+
+            <div class="form-group">
+                <label for="dateCompleted" class="required" id="labelDateCompleted">Date Work Completed</label>
+                <input type="date" id="dateCompleted" required>
+            </div>
+
+            <div class="form-group">
+                <label for="workOrderNumber" class="required" id="labelWorkOrder">Ledcor Work Order #</label>
+                <input type="text" id="workOrderNumber" required>
+            </div>
+
+            <div class="form-group">
+                <label for="workDescription" class="required" id="labelWorkDescription">Description of Work</label>
+                <textarea id="workDescription" required></textarea>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goToStep(2)">← Back</button>
+                <button class="btn btn-primary" onclick="goToStep(4)">Next →</button>
+            </div>
+        </div>
+
+        <!-- Step 4: Equipment Details -->
+        <div id="step4" class="card form-section">
+            <h2 id="step4Title">Equipment Details (Optional)</h2>
+            <p id="step4Subtitle">Add equipment used for this job</p>
+
+            <div class="table-container">
+                <table id="equipmentTable">
+                    <thead>
+                        <tr>
+                            <th id="thEquipQty">Quantity</th>
+                            <th id="thEquipDesc">Equipment Description</th>
+                            <th id="thEquipHours">Hours</th>
+                            <th id="thEquipUnit">Unit</th>
+                            <th id="thEquipAction">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="equipmentBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <button class="btn btn-primary add-row-btn" onclick="addEquipmentRow()">+ <span id="btnAddEquip">Add Equipment</span></button>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goToStep(3)">← Back</button>
+                <button class="btn btn-primary" onclick="goToStep(5)">Next →</button>
+            </div>
+        </div>
+
+        <!-- Step 5: Material Details -->
+        <div id="step5" class="card form-section">
+            <h2 id="step5Title">Material Details (Optional)</h2>
+            <p id="step5Subtitle">Add materials used for this job</p>
+
+            <div class="table-container">
+                <table id="materialTable">
+                    <thead>
+                        <tr>
+                            <th id="thMatQty">Quantity</th>
+                            <th id="thMatDesc">Material Description</th>
+                            <th id="thMatUnit">Unit of Measure</th>
+                            <th id="thMatPrice">Unit Price</th>
+                            <th id="thMatAction">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="materialBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <button class="btn btn-primary add-row-btn" onclick="addMaterialRow()">+ <span id="btnAddMaterial">Add Material</span></button>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goToStep(4)">← Back</button>
+                <button class="btn btn-primary" onclick="goToStep(6)">Next →</button>
+            </div>
+        </div>
+
+        <!-- Step 6: Labor Details -->
+        <div id="step6" class="card form-section">
+            <h2 id="step6Title">Labor Details (Optional)</h2>
+            <p id="step6Subtitle">Add labor information for this job</p>
+
+            <div class="table-container">
+                <table id="laborTable">
+                    <thead>
+                        <tr>
+                            <th id="thLaborName">Name</th>
+                            <th id="thLaborTrade">Trade</th>
+                            <th id="thLaborST">ST</th>
+                            <th id="thLaborOT">OT</th>
+                            <th id="thLaborTT">TT</th>
+                            <th id="thLaborAction">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="laborBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <button class="btn btn-primary add-row-btn" onclick="addLaborRow()">+ <span id="btnAddLabor">Add Labor</span></button>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goToStep(5)">← Back</button>
+                <button class="btn btn-primary" onclick="goToStep(7)">Next →</button>
+            </div>
+        </div>
+
+        <!-- Step 7: Meals & Hotels -->
+        <div id="step7" class="card form-section">
+            <h2 id="step7Title">Meals & Hotels (Optional)</h2>
+
+            <div class="form-group">
+                <label for="mealPeople" id="labelMealPeople">Number of People</label>
+                <input type="number" id="mealPeople" min="0">
+            </div>
+
+            <div class="form-group">
+                <label for="mealDays" id="labelMealDays">Days of Meal Allowances</label>
+                <input type="number" id="mealDays" min="0">
+            </div>
+
+            <div class="form-group">
+                <label for="mealAmount" id="labelMealAmount">Meal Allowance Amount ($)</label>
+                <input type="number" id="mealAmount" min="0" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label for="hotelRooms" id="labelHotelRooms">Number of Rooms</label>
+                <input type="number" id="hotelRooms" min="0">
+            </div>
+
+            <div class="form-group">
+                <label for="hotelNights" id="labelHotelNights">Nights of Hotel</label>
+                <input type="number" id="hotelNights" min="0">
+            </div>
+
+            <div class="form-group">
+                <label for="hotelAmount" id="labelHotelAmount">Hotel Amount ($)</label>
+                <input type="number" id="hotelAmount" min="0" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label for="hotelPeople" id="labelHotelPeople"># of People Requiring Hotel</label>
+                <input type="number" id="hotelPeople" min="0">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goToStep(6)">← Back</button>
+                <button class="btn btn-primary" onclick="goToStep(8)">Next →</button>
+            </div>
+        </div>
+
+        <!-- Step 8: Review All Details -->
+        <div id="step8" class="card form-section">
+            <h2 id="step8Title">Review All Details</h2>
+            <p id="step8Subtitle">Please review all information before proceeding to client approval</p>
+
+            <div id="reviewContent"></div>
+
+            <div class="form-group">
+                <label id="labelFinalTicket">Is this the final Work Ticket (i.e. no further work will be completed on this Work Order)?</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="finalYes" name="finalTicket" value="yes">
+                        <label for="finalYes" id="labelFinalYes">Yes</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="finalNo" name="finalTicket" value="no">
+                        <label for="finalNo" id="labelFinalNo">No</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="finalUnknown" name="finalTicket" value="unknown">
+                        <label for="finalUnknown" id="labelFinalUnknown">Unknown</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goToStep(7)">← Back</button>
+                <button class="btn btn-primary" onclick="goToStep(9)">
+                    <span id="btnProceedApproval">Proceed to Client Approval →</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 9: Client Approval & Signature -->
+        <div id="step9" class="card form-section">
+            <h2 id="step9Title">Client Approval & Signature</h2>
+            <p id="step9Subtitle">Client must review and approve all work details</p>
+
+            <div class="alert alert-info">
+                <strong id="alertClientTitle">Client Review Required</strong>
+                <p id="alertClientMessage">Please review all the work details above. By signing below, you certify that this information is accurate and approve the quantities and work described.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="clientEmail" class="required" id="labelClientEmail">Client Email</label>
+                <input type="email" id="clientEmail" required>
+            </div>
+
+            <div class="form-group">
+                <label for="clientName" class="required" id="labelClientName">Client Printed Name</label>
+                <input type="text" id="clientName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="clientEmployeeId" class="required" id="labelClientEmpId">Client Employee ID</label>
+                <input type="text" id="clientEmployeeId" required>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="certifyAccurate" required>
+                <label for="certifyAccurate" id="labelCertify">By signing, you certify this information is accurate</label>
+            </div>
+
+            <div class="form-group">
+                <label class="required" id="labelSignature">I approve the quantities and work described above</label>
+                <canvas id="signaturePad" class="signature-pad"></canvas>
+                <div class="signature-controls">
+                    <button class="btn btn-secondary" onclick="clearSignature()" id="btnClearSig">Clear Signature</button>
+                    <button class="btn btn-secondary" onclick="toggleSignatureMode()" id="btnTypeName">Type Name Instead</button>
+                </div>
+                <input type="text" id="typedSignature" class="hidden" placeholder="Type your full name">
+            </div>
+
+            <div class="form-group">
+                <label id="labelDateSigned">Date Signed</label>
+                <input type="date" id="dateSigned" readonly>
+            </div>
+
+            <div class="btn-group">
+                <div></div>
+                <button class="btn btn-success" onclick="submitWorkTicket()" style="font-size: 1.1rem; padding: 16px 32px;">
+                    <span id="btnSubmitTicket">Submit Approved Work Ticket</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 10: Confirmation -->
+        <div id="step10" class="card form-section">
+            <div class="success-icon">✓</div>
+            <h2 style="text-align: center; color: var(--success-green);" id="step10Title">Work Ticket Successfully Submitted!</h2>
+            
+            <div class="ticket-number-display" style="margin: 30px 0;">
+                <div id="confirmTicketLabel">Work Ticket No.</div>
+                <div id="confirmTicketNumber"></div>
+            </div>
+
+            <div class="alert alert-success">
+                <strong id="confirmEmailsTitle">Copies have been emailed to:</strong>
+                <ul id="emailList" style="margin-top: 10px; line-height: 2;">
+                </ul>
+            </div>
+
+            <div class="alert alert-info">
+                <p id="confirmTimestamp"></p>
+                <p id="confirmIpAddress"></p>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-primary" onclick="resetForm()" style="margin: 10px;">
+                    <span id="btnCreateAnother">Create Another Work Ticket</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentStep = 0;
+        let currentLanguage = 'en';
+        let ticketNumber = 100000;
+        let signaturePad = null;
+        let isDrawing = false;
+        let signatureMode = 'draw'; // 'draw' or 'type'
+
+        const translations = {
+            en: {
+                headerTitle: "Digital Work Ticket System",
+                headerSubtitle: "LEDCOR INDUSTRIAL MAINTENANCE",
+                step1Title: "Who is filling out this form?",
+                labelSubcontractor: "Subcontractor",
+                labelClient: "Client",
+                labelFillerEmail: "Your Email Address",
+                btnVerifyEmail: "Verify Email",
+                verificationSentTitle: "Verification Email Sent!",
+                verificationSentMessage: "Please check your email and click the verification link. The link will expire in 30 minutes.",
+                btnVerifyCode: "Confirm Verification",
+                emailVerifiedTitle: "✓ Email Verified",
+                emailVerifiedMessage: "You can now proceed to fill out the work ticket.",
+                step2Title: "Subcontractor Information",
+                labelProviderName: "Service Provider Name",
+                labelSubEmail: "Subcontractor Email",
+                labelProviderAddress: "Service Provider Address",
+                labelAdditionalEmail: "Additional Email (Optional)",
+                additionalEmailHelp: "Send a copy of the work ticket to an additional email address",
+                step3Title: "Job & Work Details",
+                ticketNumberLabel: "Work Ticket No.",
+                labelJobLocation: "Job Location",
+                labelDateCompleted: "Date Work Completed",
+                labelWorkOrder: "Ledcor Work Order #",
+                labelWorkDescription: "Description of Work",
+                step4Title: "Equipment Details (Optional)",
+                step4Subtitle: "Add equipment used for this job",
+                thEquipQty: "Quantity",
+                thEquipDesc: "Equipment Description",
+                thEquipHours: "Hours",
+                thEquipUnit: "Unit",
+                thEquipAction: "Action",
+                btnAddEquip: "Add Equipment",
+                step5Title: "Material Details (Optional)",
+                step5Subtitle: "Add materials used for this job",
+                thMatQty: "Quantity",
+                thMatDesc: "Material Description",
+                thMatUnit: "Unit of Measure",
+                thMatPrice: "Unit Price",
+                thMatAction: "Action",
+                btnAddMaterial: "Add Material",
+                step6Title: "Labor Details (Optional)",
+                step6Subtitle: "Add labor information for this job",
+                thLaborName: "Name",
+                thLaborTrade: "Trade",
+                thLaborST: "ST",
+                thLaborOT: "OT",
+                thLaborTT: "TT",
+                thLaborAction: "Action",
+                btnAddLabor: "Add Labor",
+                step7Title: "Meals & Hotels (Optional)",
+                labelMealPeople: "Number of People",
+                labelMealDays: "Days of Meal Allowances",
+                labelMealAmount: "Meal Allowance Amount ($)",
+                labelHotelRooms: "Number of Rooms",
+                labelHotelNights: "Nights of Hotel",
+                labelHotelAmount: "Hotel Amount ($)",
+                labelHotelPeople: "# of People Requiring Hotel",
+                step8Title: "Review All Details",
+                step8Subtitle: "Please review all information before proceeding to client approval",
+                labelFinalTicket: "Is this the final Work Ticket (i.e. no further work will be completed on this Work Order)?",
+                labelFinalYes: "Yes",
+                labelFinalNo: "No",
+                labelFinalUnknown: "Unknown",
+                btnProceedApproval: "Proceed to Client Approval →",
+                step9Title: "Client Approval & Signature",
+                step9Subtitle: "Client must review and approve all work details",
+                alertClientTitle: "Client Review Required",
+                alertClientMessage: "Please review all the work details above. By signing below, you certify that this information is accurate and approve the quantities and work described.",
+                labelClientEmail: "Client Email",
+                labelClientName: "Client Printed Name",
+                labelClientEmpId: "Client Employee ID",
+                labelCertify: "By signing, you certify this information is accurate",
+                labelSignature: "I approve the quantities and work described above",
+                btnClearSig: "Clear Signature",
+                btnTypeName: "Type Name Instead",
+                labelDateSigned: "Date Signed",
+                btnSubmitTicket: "Submit Approved Work Ticket",
+                step10Title: "Work Ticket Successfully Submitted!",
+                confirmTicketLabel: "Work Ticket No.",
+                confirmEmailsTitle: "Copies have been emailed to:",
+                btnCreateAnother: "Create Another Work Ticket",
+                remove: "Remove"
+            },
+            fr: {
+                headerTitle: "Système de Billet de Travail Numérique",
+                headerSubtitle: "MAINTENANCE INDUSTRIELLE LEDCOR",
+                step1Title: "Qui remplit ce formulaire?",
+                labelSubcontractor: "Sous-traitant",
+                labelClient: "Client",
+                labelFillerEmail: "Votre adresse e-mail",
+                btnVerifyEmail: "Vérifier l'e-mail",
+                verificationSentTitle: "E-mail de vérification envoyé!",
+                verificationSentMessage: "Veuillez vérifier votre e-mail et cliquer sur le lien de vérification. Le lien expirera dans 30 minutes.",
+                btnVerifyCode: "Confirmer la vérification",
+                emailVerifiedTitle: "✓ E-mail vérifié",
+                emailVerifiedMessage: "Vous pouvez maintenant remplir le billet de travail.",
+                step2Title: "Informations sur le sous-traitant",
+                labelProviderName: "Nom du fournisseur de services",
+                labelSubEmail: "E-mail du sous-traitant",
+                labelProviderAddress: "Adresse du fournisseur de services",
+                labelAdditionalEmail: "E-mail supplémentaire (facultatif)",
+                additionalEmailHelp: "Envoyer une copie du billet de travail à une adresse e-mail supplémentaire",
+                step3Title: "Détails du travail et de l'emploi",
+                ticketNumberLabel: "Numéro de billet de travail",
+                labelJobLocation: "Lieu de travail",
+                labelDateCompleted: "Date d'achèvement des travaux",
+                labelWorkOrder: "Numéro de commande Ledcor",
+                labelWorkDescription: "Description du travail",
+                step4Title: "Détails de l'équipement (facultatif)",
+                step4Subtitle: "Ajouter l'équipement utilisé pour ce travail",
+                thEquipQty: "Quantité",
+                thEquipDesc: "Description de l'équipement",
+                thEquipHours: "Heures",
+                thEquipUnit: "Unité",
+                thEquipAction: "Action",
+                btnAddEquip: "Ajouter un équipement",
+                step5Title: "Détails des matériaux (facultatif)",
+                step5Subtitle: "Ajouter les matériaux utilisés pour ce travail",
+                thMatQty: "Quantité",
+                thMatDesc: "Description du matériel",
+                thMatUnit: "Unité de mesure",
+                thMatPrice: "Prix unitaire",
+                thMatAction: "Action",
+                btnAddMaterial: "Ajouter du matériel",
+                step6Title: "Détails de la main-d'œuvre (facultatif)",
+                step6Subtitle: "Ajouter des informations sur la main-d'œuvre pour ce travail",
+                thLaborName: "Nom",
+                thLaborTrade: "Métier",
+                thLaborST: "ST",
+                thLaborOT: "OT",
+                thLaborTT: "TT",
+                thLaborAction: "Action",
+                btnAddLabor: "Ajouter de la main-d'œuvre",
+                step7Title: "Repas et hôtels (facultatif)",
+                labelMealPeople: "Nombre de personnes",
+                labelMealDays: "Jours d'allocations de repas",
+                labelMealAmount: "Montant de l'allocation de repas ($)",
+                labelHotelRooms: "Nombre de chambres",
+                labelHotelNights: "Nuits d'hôtel",
+                labelHotelAmount: "Montant de l'hôtel ($)",
+                labelHotelPeople: "# de personnes nécessitant un hôtel",
+                step8Title: "Examiner tous les détails",
+                step8Subtitle: "Veuillez examiner toutes les informations avant de procéder à l'approbation du client",
+                labelFinalTicket: "S'agit-il du billet de travail final (c'est-à-dire qu'aucun autre travail ne sera effectué sur cette commande)?",
+                labelFinalYes: "Oui",
+                labelFinalNo: "Non",
+                labelFinalUnknown: "Inconnu",
+                btnProceedApproval: "Procéder à l'approbation du client →",
+                step9Title: "Approbation et signature du client",
+                step9Subtitle: "Le client doit examiner et approuver tous les détails du travail",
+                alertClientTitle: "Examen du client requis",
+                alertClientMessage: "Veuillez examiner tous les détails du travail ci-dessus. En signant ci-dessous, vous certifiez que ces informations sont exactes et approuvez les quantités et le travail décrits.",
+                labelClientEmail: "E-mail du client",
+                labelClientName: "Nom imprimé du client",
+                labelClientEmpId: "Numéro d'employé du client",
+                labelCertify: "En signant, vous certifiez que ces informations sont exactes",
+                labelSignature: "J'approuve les quantités et le travail décrits ci-dessus",
+                btnClearSig: "Effacer la signature",
+                btnTypeName: "Taper le nom à la place",
+                labelDateSigned: "Date de signature",
+                btnSubmitTicket: "Soumettre le billet de travail approuvé",
+                step10Title: "Billet de travail soumis avec succès!",
+                confirmTicketLabel: "Numéro de billet de travail",
+                confirmEmailsTitle: "Des copies ont été envoyées par e-mail à:",
+                btnCreateAnother: "Créer un autre billet de travail",
+                remove: "Supprimer"
+            }
+        };
+
+        function selectLanguage(lang) {
+            currentLanguage = lang;
+            updateLanguage();
+            document.getElementById('languageSelection').classList.add('hidden');
+            document.getElementById('progressContainer').classList.remove('hidden');
+            goToStep(1);
+        }
+
+        function updateLanguage() {
+            const t = translations[currentLanguage];
+            Object.keys(t).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    if (element.tagName === 'INPUT' || element.tagName === 'BUTTON') {
+                        if (element.type === 'button' || element.tagName === 'BUTTON') {
+                            const span = element.querySelector('span');
+                            if (span) {
+                                span.textContent = t[key];
+                            } else {
+                                element.textContent = t[key];
+                            }
+                        } else {
+                            element.placeholder = t[key];
+                        }
+                    } else {
+                        element.textContent = t[key];
+                    }
+                }
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date for date signed
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dateSigned').value = today;
+            document.getElementById('dateCompleted').value = today;
+
+            // Initialize signature pad
+            initSignaturePad();
+
+            // Listen for form filler selection
+            document.querySelectorAll('input[name="formFiller"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    document.getElementById('emailVerificationSection').classList.remove('hidden');
+                });
+            });
+
+            // Generate ticket number
+            ticketNumber = 100000 + Math.floor(Math.random() * 1000);
+            document.getElementById('ticketNumber').textContent = `OL-${ticketNumber}`;
+        });
+
+        function initSignaturePad() {
+            const canvas = document.getElementById('signaturePad');
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas size
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 200;
+
+            let isDrawing = false;
+            let lastX = 0;
+            let lastY = 0;
+
+            function startDrawing(e) {
+                isDrawing = true;
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX || e.touches[0].clientX) - rect.left;
+                const y = (e.clientY || e.touches[0].clientY) - rect.top;
+                lastX = x;
+                lastY = y;
+            }
+
+            function draw(e) {
+                if (!isDrawing) return;
+                e.preventDefault();
+                
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX || e.touches[0].clientX) - rect.left;
+                const y = (e.clientY || e.touches[0].clientY) - rect.top;
+
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(x, y);
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                lastX = x;
+                lastY = y;
+            }
+
+            function stopDrawing() {
+                isDrawing = false;
+            }
+
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+
+            canvas.addEventListener('touchstart', startDrawing);
+            canvas.addEventListener('touchmove', draw);
+            canvas.addEventListener('touchend', stopDrawing);
+        }
+
+        function clearSignature() {
+            const canvas = document.getElementById('signaturePad');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function toggleSignatureMode() {
+            const canvas = document.getElementById('signaturePad');
+            const typedInput = document.getElementById('typedSignature');
+            const btn = document.getElementById('btnTypeName');
+            
+            if (signatureMode === 'draw') {
+                signatureMode = 'type';
+                canvas.classList.add('hidden');
+                typedInput.classList.remove('hidden');
+                btn.textContent = currentLanguage === 'en' ? 'Draw Signature Instead' : 'Dessiner la signature à la place';
+            } else {
+                signatureMode = 'draw';
+                canvas.classList.remove('hidden');
+                typedInput.classList.add('hidden');
+                btn.textContent = currentLanguage === 'en' ? 'Type Name Instead' : 'Taper le nom à la place';
+            }
+        }
+
+        function goToStep(step) {
+            // Hide all steps
+            document.querySelectorAll('.form-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show current step
+            document.getElementById(`step${step}`).classList.add('active');
+            currentStep = step;
+
+            // Update progress bar
+            const progress = (step / 9) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            const stepText = currentLanguage === 'en' ? `Step ${step} of 9` : `Étape ${step} sur 9`;
+            document.getElementById('stepText').textContent = stepText;
+
+            // Special handling for review step
+            if (step === 8) {
+                generateReview();
+            }
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function sendVerificationEmail() {
+            const email = document.getElementById('fillerEmail').value;
+            if (!email) {
+                alert(currentLanguage === 'en' ? 'Please enter your email address' : 'Veuillez entrer votre adresse e-mail');
+                return;
+            }
+
+            // Simulate sending verification email
+            document.getElementById('verificationSent').classList.remove('hidden');
+            
+            // Simulate verification (in real app, user would click email link)
+            setTimeout(() => {
+                // Auto-verify for demo purposes
+                document.getElementById('verificationCode').value = '123456';
+            }, 1000);
+        }
+
+        function verifyCode() {
+            const code = document.getElementById('verificationCode').value;
+            if (code) {
+                document.getElementById('verificationSent').classList.add('hidden');
+                document.getElementById('emailVerified').classList.remove('hidden');
+                document.getElementById('btnStep1Next').classList.remove('hidden');
+                
+                // Pre-fill subcontractor email if subcontractor is filling out
+                const formFiller = document.querySelector('input[name="formFiller"]:checked').value;
+                if (formFiller === 'subcontractor') {
+                    document.getElementById('subcontractorEmail').value = document.getElementById('fillerEmail').value;
+                }
+            }
+        }
+
+        function addEquipmentRow() {
+            const tbody = document.getElementById('equipmentBody');
+            const row = tbody.insertRow();
+            row.innerHTML = `
+                <td><input type="number" min="0" style="width: 80px;"></td>
+                <td><input type="text" style="width: 100%;"></td>
+                <td><input type="number" min="0" style="width: 80px;"></td>
+                <td><input type="text" style="width: 100px;"></td>
+                <td><button class="remove-row-btn" onclick="removeRow(this)">${translations[currentLanguage].remove}</button></td>
+            `;
+        }
+
+        function addMaterialRow() {
+            const tbody = document.getElementById('materialBody');
+            const row = tbody.insertRow();
+            row.innerHTML = `
+                <td><input type="number" min="0" style="width: 80px;"></td>
+                <td><input type="text" style="width: 100%;"></td>
+                <td><input type="text" style="width: 100px;"></td>
+                <td><input type="number" min="0" step="0.01" style="width: 100px;"></td>
+                <td><button class="remove-row-btn" onclick="removeRow(this)">${translations[currentLanguage].remove}</button></td>
+            `;
+        }
+
+        function addLaborRow() {
+            const tbody = document.getElementById('laborBody');
+            const row = tbody.insertRow();
+            row.innerHTML = `
+                <td><input type="text" style="width: 100%;"></td>
+                <td><input type="text" style="width: 100%;"></td>
+                <td><input type="number" min="0" style="width: 60px;"></td>
+                <td><input type="number" min="0" style="width: 60px;"></td>
+                <td><input type="number" min="0" style="width: 60px;"></td>
+                <td><button class="remove-row-btn" onclick="removeRow(this)">${translations[currentLanguage].remove}</button></td>
+            `;
+        }
+
+        function removeRow(btn) {
+            btn.closest('tr').remove();
+        }
+
+        function generateReview() {
+            const reviewContent = document.getElementById('reviewContent');
+            const t = translations[currentLanguage];
+            
+            let html = '';
+
+            // Subcontractor Info
+            html += `<div class="review-section">`;
+            html += `<h3>${t.step2Title}</h3>`;
+            html += `<div class="review-item"><div class="review-label">${t.labelProviderName}:</div><div class="review-value">${document.getElementById('serviceProviderName').value}</div></div>`;
+            html += `<div class="review-item"><div class="review-label">${t.labelSubEmail}:</div><div class="review-value">${document.getElementById('subcontractorEmail').value}</div></div>`;
+            html += `<div class="review-item"><div class="review-label">${t.labelProviderAddress}:</div><div class="review-value">${document.getElementById('serviceProviderAddress').value}</div></div>`;
+            if (document.getElementById('additionalEmail').value) {
+                html += `<div class="review-item"><div class="review-label">${t.labelAdditionalEmail}:</div><div class="review-value">${document.getElementById('additionalEmail').value}</div></div>`;
+            }
+            html += `</div>`;
+
+            // Job Details
+            html += `<div class="review-section">`;
+            html += `<h3>${t.step3Title}</h3>`;
+            html += `<div class="review-item"><div class="review-label">${t.ticketNumberLabel}:</div><div class="review-value">OL-${ticketNumber}</div></div>`;
+            html += `<div class="review-item"><div class="review-label">${t.labelJobLocation}:</div><div class="review-value">${document.getElementById('jobLocation').value}</div></div>`;
+            html += `<div class="review-item"><div class="review-label">${t.labelDateCompleted}:</div><div class="review-value">${document.getElementById('dateCompleted').value}</div></div>`;
+            html += `<div class="review-item"><div class="review-label">${t.labelWorkOrder}:</div><div class="review-value">${document.getElementById('workOrderNumber').value}</div></div>`;
+            html += `<div class="review-item"><div class="review-label">${t.labelWorkDescription}:</div><div class="review-value">${document.getElementById('workDescription').value}</div></div>`;
+            html += `</div>`;
+
+            // Equipment
+            const equipmentRows = document.getElementById('equipmentBody').rows;
+            if (equipmentRows.length > 0) {
+                html += `<div class="review-section">`;
+                html += `<h3>${t.step4Title}</h3>`;
+                for (let row of equipmentRows) {
+                    const cells = row.cells;
+                    html += `<div class="review-item"><div class="review-value">${cells[0].querySelector('input').value} x ${cells[1].querySelector('input').value} (${cells[2].querySelector('input').value} ${cells[3].querySelector('input').value})</div></div>`;
+                }
+                html += `</div>`;
+            }
+
+            // Materials
+            const materialRows = document.getElementById('materialBody').rows;
+            if (materialRows.length > 0) {
+                html += `<div class="review-section">`;
+                html += `<h3>${t.step5Title}</h3>`;
+                for (let row of materialRows) {
+                    const cells = row.cells;
+                    html += `<div class="review-item"><div class="review-value">${cells[0].querySelector('input').value} x ${cells[1].querySelector('input').value} (${cells[2].querySelector('input').value})</div></div>`;
+                }
+                html += `</div>`;
+            }
+
+            // Labor
+            const laborRows = document.getElementById('laborBody').rows;
+            if (laborRows.length > 0) {
+                html += `<div class="review-section">`;
+                html += `<h3>${t.step6Title}</h3>`;
+                for (let row of laborRows) {
+                    const cells = row.cells;
+                    html += `<div class="review-item"><div class="review-value">${cells[0].querySelector('input').value} (${cells[1].querySelector('input').value}) - ST:${cells[2].querySelector('input').value} OT:${cells[3].querySelector('input').value} TT:${cells[4].querySelector('input').value}</div></div>`;
+                }
+                html += `</div>`;
+            }
+
+            // Meals & Hotels
+            const mealPeople = document.getElementById('mealPeople').value;
+            if (mealPeople) {
+                html += `<div class="review-section">`;
+                html += `<h3>${t.step7Title}</h3>`;
+                html += `<div class="review-item"><div class="review-label">${t.labelMealPeople}:</div><div class="review-value">${mealPeople}</div></div>`;
+                html += `<div class="review-item"><div class="review-label">${t.labelMealDays}:</div><div class="review-value">${document.getElementById('mealDays').value}</div></div>`;
+                if (document.getElementById('hotelRooms').value) {
+                    html += `<div class="review-item"><div class="review-label">${t.labelHotelRooms}:</div><div class="review-value">${document.getElementById('hotelRooms').value}</div></div>`;
+                    html += `<div class="review-item"><div class="review-label">${t.labelHotelNights}:</div><div class="review-value">${document.getElementById('hotelNights').value}</div></div>`;
+                }
+                html += `</div>`;
+            }
+
+            reviewContent.innerHTML = html;
+        }
+
+        function submitWorkTicket() {
+            // Validate client information
+            const clientEmail = document.getElementById('clientEmail').value;
+            const clientName = document.getElementById('clientName').value;
+            const clientEmployeeId = document.getElementById('clientEmployeeId').value;
+            const certifyChecked = document.getElementById('certifyAccurate').checked;
+
+            if (!clientEmail || !clientName || !clientEmployeeId) {
+                alert(currentLanguage === 'en' ? 'Please fill in all required client fields' : 'Veuillez remplir tous les champs client requis');
+                return;
+            }
+
+            if (!certifyChecked) {
+                alert(currentLanguage === 'en' ? 'Please check the certification box' : 'Veuillez cocher la case de certification');
+                return;
+            }
+
+            // Check signature
+            const canvas = document.getElementById('signaturePad');
+            const ctx = canvas.getContext('2d');
+            const typedSignature = document.getElementById('typedSignature').value;
+
+            if (signatureMode === 'draw') {
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const hasSignature = Array.from(imageData.data).some(channel => channel !== 0 && channel !== 255);
+                if (!hasSignature) {
+                    alert(currentLanguage === 'en' ? 'Please provide a signature' : 'Veuillez fournir une signature');
+                    return;
+                }
+            } else {
+                if (!typedSignature) {
+                    alert(currentLanguage === 'en' ? 'Please type your name' : 'Veuillez taper votre nom');
+                    return;
+                }
+            }
+
+            // Simulate submission
+            goToStep(10);
+            showConfirmation();
+        }
+
+        function showConfirmation() {
+            const t = translations[currentLanguage];
+            
+            // Set ticket number
+            document.getElementById('confirmTicketNumber').textContent = `OL-${ticketNumber}`;
+
+            // Build email list
+            const emails = [
+                document.getElementById('subcontractorEmail').value,
+                document.getElementById('clientEmail').value,
+                'worktickets.rmg@ledcor.com'
+            ];
+            
+            const additionalEmail = document.getElementById('additionalEmail').value;
+            if (additionalEmail) {
+                emails.splice(1, 0, additionalEmail);
+            }
+
+            const emailList = document.getElementById('emailList');
+            emailList.innerHTML = emails.map(email => `<li>• ${email}</li>`).join('');
+
+            // Set timestamp and IP
+            const now = new Date();
+            const timestamp = now.toISOString().replace('T', ' ').split('.')[0] + ' UTC';
+            const ipAddress = '192.168.' + Math.floor(Math.random() * 255) + '.' + Math.floor(Math.random() * 255);
+
+            document.getElementById('confirmTimestamp').textContent = (currentLanguage === 'en' ? 'Timestamp: ' : 'Horodatage: ') + timestamp;
+            document.getElementById('confirmIpAddress').textContent = (currentLanguage === 'en' ? 'IP Address: ' : 'Adresse IP: ') + ipAddress;
+        }
+
+        function resetForm() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
