@@ -483,7 +483,7 @@
             </div>
 
             <div class="btn-group">
-                <div></div>
+                <button class="btn btn-secondary" onclick="backToLanguageSelection()">← <span id="btnBackToLanguage">Back</span></button>
                 <button class="btn btn-primary hidden" id="btnStep1Next" onclick="goToStep(2)">Next →</button>
             </div>
         </div>
@@ -565,8 +565,8 @@
                         <tr>
                             <th id="thEquipQty">Quantity</th>
                             <th id="thEquipDesc">Equipment Description</th>
-                            <th id="thEquipHours">Hours</th>
-                            <th id="thEquipUnit">Unit</th>
+                            <th id="thEquipHours">Amount</th>
+                            <th id="thEquipUnit">Unit (Hour/Day/Week/Month)</th>
                             <th id="thEquipAction">Action</th>
                         </tr>
                     </thead>
@@ -712,9 +712,17 @@
                 </div>
             </div>
 
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="clientNotAvailable">
+                    <label for="clientNotAvailable" id="labelClientNotAvailable">Client is not available to sign at this time</label>
+                </div>
+                <small id="clientNotAvailableHelp" style="display: block; margin-top: 5px; color: #666;">Check this if you need to submit the work ticket without client signature. Work ticket will still be sent to all parties.</small>
+            </div>
+
             <div class="btn-group">
                 <button class="btn btn-secondary" onclick="goToStep(7)">← Back</button>
-                <button class="btn btn-primary" onclick="goToStep(9)">
+                <button class="btn btn-primary" onclick="proceedFromReview()">
                     <span id="btnProceedApproval">Proceed to Client Approval →</span>
                 </button>
             </div>
@@ -722,54 +730,82 @@
 
         <!-- Step 9: Client Approval & Signature -->
         <div id="step9" class="card form-section">
-            <h2 id="step9Title">Client Approval & Signature</h2>
-            <p id="step9Subtitle">Client must review and approve all work details</p>
+            <!-- Version A: With Client Signature -->
+            <div id="step9WithClient">
+                <h2 id="step9Title">Client Approval & Signature</h2>
+                <p id="step9Subtitle">Client must review and approve all work details</p>
 
-            <div class="alert alert-info">
-                <strong id="alertClientTitle">Client Review Required</strong>
-                <p id="alertClientMessage">Please review all the work details above. By signing below, you certify that this information is accurate and approve the quantities and work described.</p>
-            </div>
-
-            <div class="form-group">
-                <label for="clientEmail" class="required" id="labelClientEmail">Client Email</label>
-                <input type="email" id="clientEmail" required>
-            </div>
-
-            <div class="form-group">
-                <label for="clientName" class="required" id="labelClientName">Client Printed Name</label>
-                <input type="text" id="clientName" required>
-            </div>
-
-            <div class="form-group">
-                <label for="clientEmployeeId" class="required" id="labelClientEmpId">Client Employee ID</label>
-                <input type="text" id="clientEmployeeId" required>
-            </div>
-
-            <div class="checkbox-group">
-                <input type="checkbox" id="certifyAccurate" required>
-                <label for="certifyAccurate" id="labelCertify">By signing, you certify this information is accurate</label>
-            </div>
-
-            <div class="form-group">
-                <label class="required" id="labelSignature">I approve the quantities and work described above</label>
-                <canvas id="signaturePad" class="signature-pad"></canvas>
-                <div class="signature-controls">
-                    <button class="btn btn-secondary" onclick="clearSignature()" id="btnClearSig">Clear Signature</button>
-                    <button class="btn btn-secondary" onclick="toggleSignatureMode()" id="btnTypeName">Type Name Instead</button>
+                <div class="form-group">
+                    <label for="clientEmail" class="required" id="labelClientEmail">Client Email</label>
+                    <input type="email" id="clientEmail" required>
                 </div>
-                <input type="text" id="typedSignature" class="hidden" placeholder="Type your full name">
+
+                <div class="form-group">
+                    <label for="clientName" class="required" id="labelClientName">Client Printed Name</label>
+                    <input type="text" id="clientName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="clientEmployeeId" class="required" id="labelClientEmpId">Client Employee ID</label>
+                    <input type="text" id="clientEmployeeId" required>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="certifyAccurate" required>
+                    <label for="certifyAccurate" id="labelCertify">By signing, you certify this information is accurate</label>
+                </div>
+
+                <div class="form-group">
+                    <label class="required" id="labelSignature">I approve the quantities and work described above</label>
+                    <canvas id="signaturePad" class="signature-pad"></canvas>
+                    <div class="signature-controls">
+                        <button class="btn btn-secondary" onclick="clearSignature()" id="btnClearSig">Clear Signature</button>
+                        <button class="btn btn-secondary" onclick="toggleSignatureMode()" id="btnTypeName">Type Name Instead</button>
+                    </div>
+                    <input type="text" id="typedSignature" class="hidden" placeholder="Type your full name">
+                </div>
+
+                <div class="form-group">
+                    <label id="labelDateSigned">Date Signed</label>
+                    <input type="date" id="dateSigned" readonly>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="goToStep(8)">← Back</button>
+                    <button class="btn btn-success" onclick="submitWorkTicket()" style="font-size: 1.1rem; padding: 16px 32px;">
+                        <span id="btnSubmitTicket">Submit Approved Work Ticket</span>
+                    </button>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label id="labelDateSigned">Date Signed</label>
-                <input type="date" id="dateSigned" readonly>
-            </div>
+            <!-- Version B: Without Client Signature -->
+            <div id="step9WithoutClient" class="hidden">
+                <h2 id="step9TitleNoClient">Submit Without Client Signature</h2>
+                <p id="step9SubtitleNoClient">Client is not available to sign at this time</p>
 
-            <div class="btn-group">
-                <div></div>
-                <button class="btn btn-success" onclick="submitWorkTicket()" style="font-size: 1.1rem; padding: 16px 32px;">
-                    <span id="btnSubmitTicket">Submit Approved Work Ticket</span>
-                </button>
+                <div class="alert alert-warning">
+                    <strong id="alertNoClientTitle">No Client Signature</strong>
+                    <p id="alertNoClientMessage">This work ticket will be submitted without client approval. All parties will still receive a copy.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="clientContactName" id="labelClientContactName">Client Contact Name (Optional)</label>
+                    <input type="text" id="clientContactName">
+                    <small id="clientContactNameHelp">If known, enter the client contact person's name</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="clientContactEmail" id="labelClientContactEmail">Client Email (Optional)</label>
+                    <input type="email" id="clientContactEmail">
+                    <small id="clientContactEmailHelp">If known, enter the client's email to send them a copy</small>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="goToStep(8)">← Back</button>
+                    <button class="btn btn-primary" onclick="submitUnapprovedWorkTicket()" style="font-size: 1.1rem; padding: 16px 32px;">
+                        <span id="btnSubmitUnapproved">Submit Un-Approved Work Ticket</span>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -794,9 +830,12 @@
                 <p id="confirmIpAddress"></p>
             </div>
 
-            <div style="text-align: center; margin-top: 30px;">
-                <button class="btn btn-primary" onclick="resetForm()" style="margin: 10px;">
+            <div style="text-align: center; margin-top: 30px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="resetForm()">
                     <span id="btnCreateAnother">Create Another Work Ticket</span>
+                </button>
+                <button class="btn btn-secondary" onclick="closeBrowser()">
+                    <span id="btnCloseBrowser">Close Browser</span>
                 </button>
             </div>
         </div>
@@ -841,8 +880,8 @@
                 step4Subtitle: "Add equipment used for this job",
                 thEquipQty: "Quantity",
                 thEquipDesc: "Equipment Description",
-                thEquipHours: "Hours",
-                thEquipUnit: "Unit",
+                thEquipHours: "Amount",
+                thEquipUnit: "Unit (Hour/Day/Week/Month)",
                 thEquipAction: "Action",
                 btnAddEquip: "Add Equipment",
                 step5Title: "Material Details (Optional)",
@@ -894,7 +933,20 @@
                 confirmTicketLabel: "Work Ticket No.",
                 confirmEmailsTitle: "Copies have been emailed to:",
                 btnCreateAnother: "Create Another Work Ticket",
-                remove: "Remove"
+                remove: "Remove",
+                labelClientNotAvailable: "Client is not available to sign at this time",
+                clientNotAvailableHelp: "Check this if you need to submit the work ticket without client signature. Work ticket will still be sent to all parties.",
+                btnBackToLanguage: "Back",
+                btnCloseBrowser: "Close Browser",
+                step9TitleNoClient: "Submit Without Client Signature",
+                step9SubtitleNoClient: "Client is not available to sign at this time",
+                alertNoClientTitle: "No Client Signature",
+                alertNoClientMessage: "This work ticket will be submitted without client approval. All parties will still receive a copy.",
+                labelClientContactName: "Client Contact Name (Optional)",
+                clientContactNameHelp: "If known, enter the client contact person's name",
+                labelClientContactEmail: "Client Email (Optional)",
+                clientContactEmailHelp: "If known, enter the client's email to send them a copy",
+                btnSubmitUnapproved: "Submit Un-Approved Work Ticket"
             },
             fr: {
                 headerTitle: "Système de Billet de Travail Numérique",
@@ -925,8 +977,8 @@
                 step4Subtitle: "Ajouter l'équipement utilisé pour ce travail",
                 thEquipQty: "Quantité",
                 thEquipDesc: "Description de l'équipement",
-                thEquipHours: "Heures",
-                thEquipUnit: "Unité",
+                thEquipHours: "Montant",
+                thEquipUnit: "Unité (Heure/Jour/Semaine/Mois)",
                 thEquipAction: "Action",
                 btnAddEquip: "Ajouter un équipement",
                 step5Title: "Détails des matériaux (facultatif)",
@@ -978,7 +1030,20 @@
                 confirmTicketLabel: "Numéro de billet de travail",
                 confirmEmailsTitle: "Des copies ont été envoyées par e-mail à:",
                 btnCreateAnother: "Créer un autre billet de travail",
-                remove: "Supprimer"
+                remove: "Supprimer",
+                labelClientNotAvailable: "Le client n'est pas disponible pour signer en ce moment",
+                clientNotAvailableHelp: "Cochez cette case si vous devez soumettre le billet de travail sans la signature du client. Le billet de travail sera toujours envoyé à toutes les parties.",
+                btnBackToLanguage: "Retour",
+                btnCloseBrowser: "Fermer le navigateur",
+                step9TitleNoClient: "Soumettre sans signature du client",
+                step9SubtitleNoClient: "Le client n'est pas disponible pour signer en ce moment",
+                alertNoClientTitle: "Aucune signature du client",
+                alertNoClientMessage: "Ce billet de travail sera soumis sans l'approbation du client. Toutes les parties recevront toujours une copie.",
+                labelClientContactName: "Nom du contact client (Facultatif)",
+                clientContactNameHelp: "Si connu, entrez le nom de la personne de contact du client",
+                labelClientContactEmail: "E-mail du client (Facultatif)",
+                clientContactEmailHelp: "Si connu, entrez l'e-mail du client pour lui envoyer une copie",
+                btnSubmitUnapproved: "Soumettre le billet de travail non approuvé"
             }
         };
 
@@ -1015,10 +1080,11 @@
 
         // Initialize
         document.addEventListener('DOMContentLoaded', function() {
-            // Set today's date for date signed
+            // Set today's date for date signed and max date for date completed
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('dateSigned').value = today;
             document.getElementById('dateCompleted').value = today;
+            document.getElementById('dateCompleted').max = today; // Prevent future dates
 
             // Initialize signature pad
             initSignaturePad();
@@ -1034,6 +1100,45 @@
             ticketNumber = 100000 + Math.floor(Math.random() * 1000);
             document.getElementById('ticketNumber').textContent = `OL-${ticketNumber}`;
         });
+
+        function backToLanguageSelection() {
+            document.getElementById('languageSelection').classList.remove('hidden');
+            document.getElementById('progressContainer').classList.add('hidden');
+            document.querySelectorAll('.form-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            currentStep = 0;
+        }
+
+        function proceedFromReview() {
+            const clientNotAvailable = document.getElementById('clientNotAvailable').checked;
+            
+            if (clientNotAvailable) {
+                // Show Step 9 without client signature version
+                document.getElementById('step9WithClient').classList.add('hidden');
+                document.getElementById('step9WithoutClient').classList.remove('hidden');
+                goToStep(9);
+            } else {
+                // Show Step 9 with client signature version
+                document.getElementById('step9WithClient').classList.remove('hidden');
+                document.getElementById('step9WithoutClient').classList.add('hidden');
+                goToStep(9);
+            }
+        }
+
+        function closeBrowser() {
+            // Attempt to close the browser window/tab
+            window.close();
+            
+            // If window.close() doesn't work (some browsers block it), show a message
+            setTimeout(() => {
+                if (confirm(currentLanguage === 'en' ? 
+                    'Please close this browser tab manually.' :
+                    'Veuillez fermer cet onglet du navigateur manuellement.')) {
+                    // User acknowledged
+                }
+            }, 100);
+        }
 
         function initSignaturePad() {
             const canvas = document.getElementById('signaturePad');
@@ -1124,11 +1229,17 @@
             document.getElementById(`step${step}`).classList.add('active');
             currentStep = step;
 
-            // Update progress bar
-            const progress = (step / 9) * 100;
-            document.getElementById('progressFill').style.width = progress + '%';
-            const stepText = currentLanguage === 'en' ? `Step ${step} of 9` : `Étape ${step} sur 9`;
-            document.getElementById('stepText').textContent = stepText;
+            // Update progress bar (only for steps 1-9)
+            if (step <= 9) {
+                const progress = (step / 9) * 100;
+                document.getElementById('progressFill').style.width = progress + '%';
+                const stepText = currentLanguage === 'en' ? `Step ${step} of 9` : `Étape ${step} sur 9`;
+                document.getElementById('stepText').textContent = stepText;
+                document.getElementById('progressContainer').classList.remove('hidden');
+            } else {
+                // Hide progress bar on confirmation page
+                document.getElementById('progressContainer').classList.add('hidden');
+            }
 
             // Special handling for review step
             if (step === 8) {
@@ -1174,11 +1285,20 @@
         function addEquipmentRow() {
             const tbody = document.getElementById('equipmentBody');
             const row = tbody.insertRow();
+            const isEnglish = currentLanguage === 'en';
             row.innerHTML = `
                 <td><input type="number" min="0" style="width: 80px;"></td>
                 <td><input type="text" style="width: 100%;"></td>
                 <td><input type="number" min="0" style="width: 80px;"></td>
-                <td><input type="text" style="width: 100px;"></td>
+                <td>
+                    <select style="width: 120px;">
+                        <option value="">${isEnglish ? 'Select...' : 'Sélectionner...'}</option>
+                        <option value="Hour">${isEnglish ? 'Hour' : 'Heure'}</option>
+                        <option value="Day">${isEnglish ? 'Day' : 'Jour'}</option>
+                        <option value="Week">${isEnglish ? 'Week' : 'Semaine'}</option>
+                        <option value="Month">${isEnglish ? 'Month' : 'Mois'}</option>
+                    </select>
+                </td>
                 <td><button class="remove-row-btn" onclick="removeRow(this)">${translations[currentLanguage].remove}</button></td>
             `;
         }
@@ -1246,7 +1366,11 @@
                 html += `<h3>${t.step4Title}</h3>`;
                 for (let row of equipmentRows) {
                     const cells = row.cells;
-                    html += `<div class="review-item"><div class="review-value">${cells[0].querySelector('input').value} x ${cells[1].querySelector('input').value} (${cells[2].querySelector('input').value} ${cells[3].querySelector('input').value})</div></div>`;
+                    const qty = cells[0].querySelector('input').value;
+                    const desc = cells[1].querySelector('input').value;
+                    const amount = cells[2].querySelector('input').value;
+                    const unit = cells[3].querySelector('select').value;
+                    html += `<div class="review-item"><div class="review-value">${qty} x ${desc} (${amount} ${unit})</div></div>`;
                 }
                 html += `</div>`;
             }
@@ -1270,7 +1394,22 @@
                 html += `<h3>${t.step6Title}</h3>`;
                 for (let row of laborRows) {
                     const cells = row.cells;
-                    html += `<div class="review-item"><div class="review-value">${cells[0].querySelector('input').value} (${cells[1].querySelector('input').value}) - ST:${cells[2].querySelector('input').value} OT:${cells[3].querySelector('input').value} TT:${cells[4].querySelector('input').value}</div></div>`;
+                    const name = cells[0].querySelector('input').value;
+                    const trade = cells[1].querySelector('input').value;
+                    const st = cells[2].querySelector('input').value;
+                    const ot = cells[3].querySelector('input').value;
+                    const tt = cells[4].querySelector('input').value;
+                    
+                    let laborDetails = `${name} (${trade})`;
+                    let hours = [];
+                    if (st) hours.push(`ST:${st}`);
+                    if (ot) hours.push(`OT:${ot}`);
+                    if (tt) hours.push(`TT:${tt}`);
+                    if (hours.length > 0) {
+                        laborDetails += ` - ${hours.join(' ')}`;
+                    }
+                    
+                    html += `<div class="review-item"><div class="review-value">${laborDetails}</div></div>`;
                 }
                 html += `</div>`;
             }
@@ -1333,22 +1472,39 @@
             showConfirmation();
         }
 
+        function submitUnapprovedWorkTicket() {
+            // No validation required - client contact info is optional
+            // Simulate submission
+            goToStep(10);
+            showConfirmation();
+        }
+
         function showConfirmation() {
             const t = translations[currentLanguage];
             
             // Set ticket number
             document.getElementById('confirmTicketNumber').textContent = `OL-${ticketNumber}`;
 
-            // Build email list
+            // Build email list (don't show Ledcor email to user, but backend still sends it)
             const emails = [
-                document.getElementById('subcontractorEmail').value,
-                document.getElementById('clientEmail').value,
-                'worktickets.rmg@ledcor.com'
+                document.getElementById('subcontractorEmail').value
             ];
             
             const additionalEmail = document.getElementById('additionalEmail').value;
             if (additionalEmail) {
-                emails.splice(1, 0, additionalEmail);
+                emails.push(additionalEmail);
+            }
+
+            // Check if client signed (approved) or if optional contact email was provided (unapproved)
+            const clientEmail = document.getElementById('clientEmail').value;
+            const clientContactEmail = document.getElementById('clientContactEmail').value;
+            
+            if (clientEmail) {
+                // Client signed version
+                emails.push(clientEmail);
+            } else if (clientContactEmail) {
+                // Unapproved but optional contact email was provided
+                emails.push(clientContactEmail);
             }
 
             const emailList = document.getElementById('emailList');
